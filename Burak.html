@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+    <title>CODE MASTER AI - Dünyanın En Gelişmiş Kod Platformu</title>
+    <meta name="description" content="AI destekli kod analizi, öğrenme ve geliştirme platformu">
+    <meta name="theme-color" content="#ffb700">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        :root {
+            --primary: #00ff41;
+            --bg: #0a0a0a;
+            --card: #111;
+            --card-hover: #1a1a1a;
+            --border: #222;
+            --accent: #00e5ff;
+            --gold: #ffb700;
+            --error: #ff003c;
+            --success: #00ff9c;
+            --purple: #a855f7;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --blue: #3b82f6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg); 
+            color: #fff; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            padding: 10px 15px;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logo-icon { font-size: 22px; }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .xp-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 10px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .xp-bar {
+            width: 80px;
+            height: 5px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff9c, #00e5ff);
+            transition: width 0.5s ease;
+        }
+
+        .xp-text { font-size: 10px; color: #888; }
+
+        .streak-badge {
+            background: var(--orange);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(0,0,0,0.3);
+            padding: 3px;
+            border-radius: 8px;
+        }
+
+        .nav-tab {
+            padding: 5px 12px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .nav-tab.active { background: var(--purple); color: #fff; }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: #000; }
+        .btn-gold { background: linear-gradient(135deg, #ffb700, #ff9500); color: #000; }
+        .btn-purple { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; }
+        .btn-accent { background: var(--accent); color: #000; }
+        .btn-success { background: var(--success); color: #000; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: #888; }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-sm { padding: 5px 10px; font-size: 10px; }
+
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 52px);
+        }
+
+        .sidebar {
+            width: 54px;
+            background: #0d0d0d;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0;
+            gap: 8px;
+        }
+
+        .sidebar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .sidebar-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .sidebar-btn.active { background: var(--purple); color: #fff; }
+        
+        .sidebar-btn .tooltip {
+            position: absolute;
+            left: 50px;
+            background: #222;
+            color: #fff;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 100;
+        }
+        
+        .sidebar-btn:hover .tooltip { opacity: 1; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-group {
+            display: flex;
+            gap: 4px;
+            padding-right: 8px;
+            border-right: 1px solid var(--border);
+        }
+
+        .toolbar-group:last-child { border-right: none; }
+
+        .character-selector { display: flex; gap: 3px; }
+
+        .char-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .char-btn:hover { border-color: var(--purple); transform: scale(1.05); }
+        .char-btn.active { background: var(--purple); border-color: var(--purple); }
+
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 180px 1fr 1fr;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace { grid-template-columns: 1fr 1fr; }
+            .file-panel { display: none; }
+        }
+
+        @media (max-width: 800px) {
+            .workspace { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+        }
+
+        .file-panel {
+            background: #0d0d0d;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .file-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-title { color: #888; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+
+        .file-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .file-item {
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #888;
+            transition: all 0.2s;
+        }
+
+        .file-item:hover { background: rgba(255,255,255,0.03); color: #fff; }
+        .file-item.active { background: var(--purple); color: #fff; }
+        .file-icon { font-size: 14px; }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-right: 1px solid var(--border);
+        }
+
+        .panel:last-child { border-right: none; }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border);
+            min-height: 40px;
+        }
+
+        .panel-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lang-select {
+            background: #1a1a1a;
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+        }
+
+        .editor-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .line-numbers {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 35px;
+            height: 100%;
+            background: #0a0a0a;
+            border-right: 1px solid var(--border);
+            padding: 12px 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #444;
+            text-align: right;
+            line-height: 1.5;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        #code-input {
+            flex: 1;
+            background: #0d0d0d;
+            border: none;
+            color: var(--primary);
+            padding: 12px 12px 12px 42px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 12px;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+            tab-size: 2;
+        }
+
+        #code-input::placeholder { color: #444; }
+
+        .ai-suggestion {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(168,85,247,0.9);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            max-width: 300px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .ai-suggestion.show { display: block; }
+        .ai-suggestion code { background: rgba(0,0,0,0.3); padding: 2px 4px; border-radius: 3px; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 5px;
+            padding: 8px;
+            background: #0a0a0a;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .output-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            background: #0d0d0d;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .output-panel h2, .output-panel h3 { color: var(--gold); margin: 12px 0 8px; }
+        .output-panel h2:first-child, .output-panel h3:first-child { margin-top: 0; }
+        .output-panel code { background: #1a1a1a; padding: 2px 5px; border-radius: 3px; }
+        .output-panel pre { background: #1a1a1a; padding: 10px; border-radius: 6px; margin: 8px 0; overflow-x: auto; }
+        .output-panel table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11px; }
+        .output-panel th, .output-panel td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; }
+        .output-panel th { background: rgba(255,255,255,0.05); color: var(--accent); }
+        .output-panel strong { color: var(--primary); }
+        .output-panel ul, .output-panel ol { padding-left: 18px; margin: 8px 0; }
+        .output-panel li { margin: 4px 0; }
+
+        .quality-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quality-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .quality-score {
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .quality-score.high { color: var(--success); }
+        .quality-score.medium { color: var(--gold); }
+        .quality-score.low { color: var(--error); }
+
+        .grade-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .grade-A { background: var(--success); color: #000; }
+        .grade-B { background: #84cc16; color: #000; }
+        .grade-C { background: var(--gold); color: #000; }
+        .grade-D { background: var(--orange); color: #000; }
+        .grade-F { background: var(--error); color: #fff; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+
+        .metric-icon { font-size: 16px; margin-bottom: 4px; }
+        .metric-value { font-size: 14px; font-weight: 700; }
+        .metric-label { font-size: 9px; color: #666; text-transform: uppercase; }
+
+        .templates-bar {
+            display: flex;
+            gap: 4px;
+            padding: 6px 8px;
+            background: #0a0a0a;
+            overflow-x: auto;
+        }
+
+        .template-btn {
+            padding: 3px 8px;
+            font-size: 9px;
+            border-radius: 3px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .loading {
+            display: flex;
+            gap: 4px;
+            padding: 15px;
+            justify-content: center;
+        }
+
+        .loading span {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading span:nth-child(1) { animation-delay: -0.32s; }
+        .loading span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .chat-fab {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,183,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .chat-fab:hover { transform: scale(1.1); }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            width: 90%;
+            max-width: 650px;
+            max-height: 80vh;
+            background: var(--card);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-content.large { max-width: 850px; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 { color: var(--gold); font-size: 14px; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover { color: var(--error); }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            line-height: 1.5;
+            font-size: 12px;
+        }
+
+        .message.user {
+            background: var(--primary);
+            color: #000;
+            align-self: flex-end;
+            border-bottom-right-radius: 3px;
+        }
+
+        .message.assistant {
+            background: #1a1a2e;
+            color: #fff;
+            align-self: flex-start;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 3px;
+        }
+
+        .message pre { background: #0d0d0d; padding: 8px; border-radius: 5px; margin: 6px 0; overflow-x: auto; font-size: 11px; }
+
+        .chat-input-area {
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-quick-btns {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            background: #0d0d0d;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 12px;
+            outline: none;
+            resize: none;
+        }
+
+        #chat-input:focus { border-color: var(--accent); }
+
+        .send-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ffb700, #ff9500);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .daily-panel {
+            background: linear-gradient(135deg, #1a1a2e, #0f0f1a);
+            border: 1px solid var(--purple);
+            border-radius: 8px;
+            margin: 8px 12px;
+            padding: 10px 12px;
+        }
+
+        .daily-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .daily-title { color: var(--purple); font-weight: 600; font-size: 12px; }
+
+        .tasks-grid {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .task-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .task-item.done { border-color: var(--success); background: rgba(0,255,156,0.05); }
+        .task-xp { color: var(--gold); font-weight: 600; font-size: 10px; }
+
+        .feedback-card {
+            background: linear-gradient(135deg, #16213e, #1a1a2e);
+            border: 1px solid var(--blue);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 8px 12px;
+        }
+
+        .feedback-title { color: var(--blue); font-weight: 600; font-size: 11px; margin-bottom: 6px; }
+        .feedback-item { font-size: 11px; color: #aaa; margin: 4px 0; }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 8px;
+        }
+
+        .achievement-card {
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .achievement-card.earned { border-color: var(--gold); background: rgba(255,183,0,0.05); }
+        .achievement-card:hover { transform: translateY(-2px); }
+        .achievement-emoji { font-size: 24px; margin-bottom: 6px; }
+        .achievement-name { font-weight: 600; font-size: 11px; margin-bottom: 3px; }
+        .achievement-desc { color: #666; font-size: 10px; }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .leaderboard-table th { background: rgba(255,255,255,0.03); color: var(--accent); font-size: 11px; }
+        .leaderboard-table tr:hover { background: rgba(255,255,255,0.02); }
+
+        .rank-1 { color: var(--gold); }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .challenge-card {
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .challenge-card:hover { border-color: var(--purple); }
+        .challenge-card.completed { border-color: var(--success); }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .challenge-title { font-weight: 600; font-size: 13px; }
+
+        .challenge-badges {
+            display: flex;
+            gap: 5px;
+        }
+
+        .difficulty-badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .diff-kolay { background: rgba(0,255,156,0.2); color: var(--success); }
+        .diff-orta { background: rgba(255,183,0,0.2); color: var(--gold); }
+        .diff-zor { background: rgba(255,0,60,0.2); color: var(--error); }
+        .diff-uzman { background: rgba(168,85,247,0.2); color: var(--purple); }
+
+        .time-badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            background: rgba(0,229,255,0.2);
+            color: var(--accent);
+        }
+
+        .challenge-desc { color: #888; font-size: 11px; margin-bottom: 8px; }
+        
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .challenge-xp { color: var(--gold); font-weight: 600; font-size: 11px; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+        }
+
+        .tool-card {
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tool-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .tool-icon { font-size: 20px; margin-bottom: 6px; }
+        .tool-name { font-weight: 600; font-size: 10px; }
+
+        .challenge-timer {
+            background: #1a1a2e;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .timer-display {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .test-results {
+            margin-top: 15px;
+        }
+
+        .test-case {
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 5px 0;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .test-case.pass { background: rgba(0,255,156,0.1); border: 1px solid var(--success); }
+        .test-case.fail { background: rgba(255,0,60,0.1); border: 1px solid var(--error); }
+        .test-case.hidden { background: rgba(168,85,247,0.1); border: 1px solid var(--purple); }
+
+        .welcome-text {
+            color: #666;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .welcome-text h3 { color: var(--gold); margin-bottom: 12px; font-size: 16px; }
+        .welcome-text p { margin: 8px 0; line-height: 1.7; font-size: 12px; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+
+    <header>
+        <div class="logo">
+            <span class="logo-icon">⚡</span>
+            CODE MASTER AI
+        </div>
+        
+        <div class="header-center">
+            <div class="xp-container">
+                <span class="level-badge" id="level-badge">Lv.1</span>
+                <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+                <span class="xp-text" id="xp-text">0/100 XP</span>
+            </div>
+            <div class="streak-badge" id="streak-badge">🔥 0</div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-view="editor" onclick="switchView('editor')">💻 Editör</button>
+            <button class="nav-tab" data-view="challenges" onclick="switchView('challenges')">⚔️ Challenges</button>
+            <button class="nav-tab" data-view="leaderboard" onclick="switchView('leaderboard')">🏆 Sıralama</button>
+            <button class="nav-tab" data-view="achievements" onclick="switchView('achievements')">🎖️ Başarımlar</button>
+            <button class="nav-tab" data-view="tools" onclick="switchView('tools')">🛠️ Araçlar</button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <button class="sidebar-btn active" onclick="switchView('editor')">💻<span class="tooltip">Editör</span></button>
+            <button class="sidebar-btn" onclick="switchView('challenges')">⚔️<span class="tooltip">Challenges</span></button>
+            <button class="sidebar-btn" onclick="switchView('leaderboard')">🏆<span class="tooltip">Sıralama</span></button>
+            <button class="sidebar-btn" onclick="switchView('achievements')">🎖️<span class="tooltip">Başarımlar</span></button>
+            <button class="sidebar-btn" onclick="switchView('tools')">🛠️<span class="tooltip">Araçlar</span></button>
+            <div style="flex:1"></div>
+            <button class="sidebar-btn" onclick="openChat()">💬<span class="tooltip">AI Sohbet</span></button>
+        </aside>
+
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-group character-selector">
+                    <button class="char-btn active" data-char="teacher" onclick="setCharacter('teacher')" title="Öğretmen">👨‍🏫</button>
+                    <button class="char-btn" data-char="reviewer" onclick="setCharacter('reviewer')" title="Kod İnceleyici">🧠</button>
+                    <button class="char-btn" data-char="hunter" onclick="setCharacter('hunter')" title="Hata Avcısı">😈</button>
+                    <button class="char-btn" data-char="cto" onclick="setCharacter('cto')" title="CTO">🚀</button>
+                    <button class="char-btn" data-char="architect" onclick="setCharacter('architect')" title="Mimar">🏗️</button>
+                    <button class="char-btn" data-char="security" onclick="setCharacter('security')" title="Güvenlik">🔒</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="btn btn-primary btn-sm" onclick="analyzeCode()">🔍 Analiz</button>
+                    <button class="btn btn-gold btn-sm" onclick="runCode()">▶️ Çalıştır</button>
+                    <button class="btn btn-purple btn-sm" onclick="generateTests()">🧪 Test</button>
+                    <button class="btn btn-accent btn-sm" onclick="explainWhy()">❓ Neden</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="btn btn-success btn-sm" onclick="refactorCode()">✨ Refactor</button>
+                    <button class="btn btn-sm btn-outline" onclick="compareCode()">⚖️ Karşılaştır</button>
+                    <button class="btn btn-sm btn-outline" onclick="generateProject()">🚀 Proje</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="btn btn-sm btn-outline" onclick="formatCode()">🎨</button>
+                    <button class="btn btn-sm btn-outline" onclick="shareCode()">📤</button>
+                    <button class="btn btn-sm btn-outline" onclick="downloadCode()">💾</button>
+                </div>
+            </div>
+
+            <div class="daily-panel" id="daily-panel">
+                <div class="daily-header">
+                    <span class="daily-title">🎯 Günlük Görevler</span>
+                    <span class="task-xp" id="daily-xp">0/165 XP</span>
+                </div>
+                <div class="tasks-grid" id="tasks-grid"></div>
+            </div>
+
+            <div class="feedback-card" id="feedback-card" style="display:none">
+                <div class="feedback-title">🧠 Kişisel Geri Bildirim</div>
+                <div id="feedback-items"></div>
+            </div>
+
+            <div id="view-editor" class="workspace">
+                <div class="file-panel">
+                    <div class="file-header">
+                        <span class="file-title">📁 Dosyalar</span>
+                        <button class="btn btn-sm btn-outline" onclick="createNewFile()">+</button>
+                    </div>
+                    <div class="file-list" id="file-list"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            💻 <span id="current-file-name">main.js</span>
+                        </div>
+                        <select class="lang-select" id="language-select">
+                            <option value="auto">Otomatik</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="TypeScript">TypeScript</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="C++">C++</option>
+                            <option value="Go">Go</option>
+                            <option value="Rust">Rust</option>
+                        </select>
+                    </div>
+                    <div class="editor-wrapper">
+                        <div class="line-numbers" id="line-numbers">1</div>
+                        <textarea id="code-input" placeholder="Kodunuzu buraya yazın...
+
+🔍 Analiz - AST, Big-O, güvenlik
+▶️ Çalıştır - Kod simülasyonu
+🧪 Test - Otomatik test üretimi
+❓ Neden - Kod açıklaması"></textarea>
+                        <div class="ai-suggestion" id="ai-suggestion">
+                            💡 <span id="suggestion-text"></span>
+                            <br><small style="opacity:0.7">Tab ile kabul et</small>
+                        </div>
+                    </div>
+                    <div class="templates-bar">
+                        <span style="color:#666;font-size:9px;margin-right:4px;">Şablonlar:</span>
+                        <button class="template-btn" style="background:#f7df1e;color:#000" onclick="loadTemplate('JavaScript')">JS</button>
+                        <button class="template-btn" style="background:#3178c6;color:#fff" onclick="loadTemplate('TypeScript')">TS</button>
+                        <button class="template-btn" style="background:#3776ab;color:#fff" onclick="loadTemplate('Python')">Py</button>
+                        <button class="template-btn" style="background:#00add8;color:#000" onclick="loadTemplate('Go')">Go</button>
+                        <button class="template-btn" style="background:#dea584;color:#000" onclick="loadTemplate('Rust')">Rust</button>
+                    </div>
+                </div>
+
+                <div class="panel" style="border-right:none">
+                    <div class="panel-header">
+                        <div class="panel-title">📊 Sonuçlar</div>
+                        <button class="btn btn-sm btn-outline" onclick="clearOutput()">Temizle</button>
+                    </div>
+                    <div class="output-panel" id="output">
+                        <div class="welcome-text">
+                            <h3>👋 Hoş Geldiniz!</h3>
+                            <p>Kod yazın ve araçları kullanın:</p>
+                            <p>
+                                🔍 <strong>Analiz</strong> - Kalite, güvenlik, performans<br>
+                                🧪 <strong>Test</strong> - Otomatik test üretimi<br>
+                                ❓ <strong>Neden</strong> - Kod mantığı açıklama<br>
+                                ✨ <strong>Refactor</strong> - Kod iyileştirme
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-challenges" class="modal-body" style="display:none;overflow-y:auto;padding:16px">
+                <h2 style="color:var(--gold);margin-bottom:15px;font-size:16px">⚔️ Kod Challenges</h2>
+                <div id="challenges-list"></div>
+            </div>
+
+            <div id="view-leaderboard" class="modal-body" style="display:none;overflow-y:auto;padding:16px">
+                <h2 style="color:var(--gold);margin-bottom:15px;font-size:16px">🏆 Sıralama</h2>
+                <table class="leaderboard-table" id="leaderboard-table"></table>
+            </div>
+
+            <div id="view-achievements" class="modal-body" style="display:none;overflow-y:auto;padding:16px">
+                <h2 style="color:var(--gold);margin-bottom:15px;font-size:16px">🎖️ Başarımlar</h2>
+                <div class="achievements-grid" id="achievements-grid"></div>
+            </div>
+
+            <div id="view-tools" class="modal-body" style="display:none;overflow-y:auto;padding:16px">
+                <h2 style="color:var(--gold);margin-bottom:15px;font-size:16px">🛠️ Araçlar</h2>
+                <div class="tools-grid">
+                    <div class="tool-card" onclick="openTool('regex')"><div class="tool-icon">🔤</div><div class="tool-name">Regex</div></div>
+                    <div class="tool-card" onclick="openTool('json')"><div class="tool-icon">📋</div><div class="tool-name">JSON</div></div>
+                    <div class="tool-card" onclick="openTool('interview')"><div class="tool-icon">💼</div><div class="tool-name">Mülakat</div></div>
+                    <div class="tool-card" onclick="openTool('compare')"><div class="tool-icon">⚖️</div><div class="tool-name">Karşılaştır</div></div>
+                    <div class="tool-card" onclick="openTool('share')"><div class="tool-icon">📤</div><div class="tool-name">Paylaş</div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="chat-fab" onclick="openChat()">💬</button>
+
+    <div class="modal" id="chat-modal">
+        <div class="modal-content" style="height:75vh">
+            <div class="modal-header">
+                <h2 id="chat-title">💬 AI Asistan</h2>
+                <button class="modal-close" onclick="closeModal('chat-modal')">&times;</button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message assistant">Merhaba! 🤖 50+ dilde kod, analiz, debug, mülakat - nasıl yardım edebilirim?</div>
+            </div>
+            <div class="chat-input-area">
+                <div class="chat-quick-btns">
+                    <button class="btn btn-sm btn-purple" onclick="quickChat('kod yaz')">💻 Kod</button>
+                    <button class="btn btn-sm btn-accent" onclick="quickChat('hata bul')">🐛 Debug</button>
+                    <button class="btn btn-sm btn-success" onclick="quickChat('optimize')">⚡ Optimize</button>
+                </div>
+                <div class="chat-input-row">
+                    <textarea id="chat-input" rows="2" placeholder="Mesajınızı yazın..."></textarea>
+                    <button class="send-btn" onclick="sendMessage()">Gönder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="tool-modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="tool-title">🛠️ Araç</h2>
+                <button class="modal-close" onclick="closeModal('tool-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="tool-content"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="challenge-modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="challenge-title">⚔️ Challenge</h2>
+                <button class="modal-close" onclick="closeModal('challenge-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="challenge-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let userProfile = { xp: 0, level: 1, streak: 0, achievements: [], badges: [], files: {}, currentFile: 'main.js' };
+        let currentCharacter = 'teacher';
+        let currentView = 'editor';
+        let currentChallenge = null;
+        let challengeStartTime = null;
+        let challengeTimer = null;
+        let aiSuggestionTimeout = null;
+        let currentSuggestion = '';
+
+        function initMatrix() {
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const chars = '01';
+            const fontSize = 12;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+            function draw() {
+                ctx.fillStyle = 'rgba(0,0,0,0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ff41';
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 60);
+        }
+
+        function updateLineNumbers() {
+            const code = document.getElementById('code-input').value;
+            const lines = code.split('\n').length;
+            document.getElementById('line-numbers').textContent = Array.from({length: lines}, (_, i) => i + 1).join('\n');
+        }
+
+        function updateXPDisplay() {
+            const xpNeeded = userProfile.level * 100;
+            const progress = (userProfile.xp / xpNeeded) * 100;
+            document.getElementById('level-badge').textContent = `Lv.${userProfile.level}`;
+            document.getElementById('xp-fill').style.width = `${Math.min(progress, 100)}%`;
+            document.getElementById('xp-text').textContent = `${userProfile.xp}/${xpNeeded} XP`;
+            document.getElementById('streak-badge').textContent = `🔥 ${userProfile.streak}`;
+        }
+
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/user-profile');
+                userProfile = await res.json();
+                updateXPDisplay();
+                loadFiles();
+                
+                if (userProfile.personalizedFeedback && userProfile.personalizedFeedback.length > 0) {
+                    document.getElementById('feedback-card').style.display = 'block';
+                    document.getElementById('feedback-items').innerHTML = userProfile.personalizedFeedback.map(f => `<div class="feedback-item">${f}</div>`).join('');
+                }
+            } catch(e) {}
+        }
+
+        async function loadFiles() {
+            try {
+                const res = await fetch('/api/files');
+                const data = await res.json();
+                userProfile.files = {};
+                userProfile.currentFile = data.currentFile;
+                
+                document.getElementById('file-list').innerHTML = data.files.map(f => `
+                    <div class="file-item ${f === userProfile.currentFile ? 'active' : ''}" onclick="openFile('${f}')">
+                        <span class="file-icon">${getFileIcon(f)}</span>
+                        <span>${f}</span>
+                    </div>
+                `).join('');
+                
+                if (userProfile.currentFile) {
+                    openFile(userProfile.currentFile);
+                }
+            } catch(e) {}
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop();
+            const icons = { js: '📜', ts: '📘', py: '🐍', java: '☕', cpp: '⚙️', go: '🔵', rs: '🦀', html: '🌐', css: '🎨', json: '📋' };
+            return icons[ext] || '📄';
+        }
+
+        async function openFile(filename) {
+            try {
+                const res = await fetch(`/api/files/${encodeURIComponent(filename)}`);
+                const data = await res.json();
+                document.getElementById('code-input').value = data.content;
+                document.getElementById('current-file-name').textContent = filename;
+                userProfile.currentFile = filename;
+                updateLineNumbers();
+                
+                document.querySelectorAll('.file-item').forEach(el => {
+                    el.classList.toggle('active', el.textContent.trim() === filename);
+                });
+            } catch(e) {}
+        }
+
+        async function createNewFile() {
+            const filename = prompt('Dosya adı:', 'new.js');
+            if (filename) {
+                try {
+                    await fetch('/api/files', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ filename, content: `// ${filename}\n` })
+                    });
+                    loadFiles();
+                } catch(e) {}
+            }
+        }
+
+        async function saveCurrentFile() {
+            if (!userProfile.currentFile) return;
+            try {
+                await fetch(`/api/files/${encodeURIComponent(userProfile.currentFile)}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ content: document.getElementById('code-input').value })
+                });
+            } catch(e) {}
+        }
+
+        async function loadDailyTasks() {
+            try {
+                const res = await fetch('/api/daily-task');
+                const data = await res.json();
+                document.getElementById('daily-xp').textContent = `${data.totalXP}/165 XP`;
+                document.getElementById('tasks-grid').innerHTML = data.tasks.map(t => `
+                    <div class="task-item ${t.completed ? 'done' : ''}">
+                        <span>${t.completed ? '✅' : '⬜'}</span>
+                        <span>${t.task}</span>
+                        <span class="task-xp">+${t.xp}</span>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        async function loadChallenges() {
+            try {
+                const res = await fetch('/api/challenges');
+                const challenges = await res.json();
+                document.getElementById('challenges-list').innerHTML = challenges.map(c => `
+                    <div class="challenge-card ${c.completed ? 'completed' : ''}">
+                        <div class="challenge-header">
+                            <span class="challenge-title">${c.completed ? '✅ ' : ''}${c.title}</span>
+                            <div class="challenge-badges">
+                                <span class="difficulty-badge diff-${c.difficulty.toLowerCase()}">${c.difficulty}</span>
+                                <span class="time-badge">⏱ ${c.timeLimit}s</span>
+                            </div>
+                        </div>
+                        <div class="challenge-desc">${c.description}</div>
+                        <div class="challenge-footer">
+                            <span class="challenge-xp">🏆 +${c.xp} XP</span>
+                            <button class="btn btn-sm btn-purple" onclick="startChallenge(${c.id})">
+                                ${c.completed ? 'Tekrar Dene' : 'Başla'}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const res = await fetch('/api/leaderboard');
+                const users = await res.json();
+                document.getElementById('leaderboard-table').innerHTML = `
+                    <thead><tr><th>#</th><th>Kullanıcı</th><th>Seviye</th><th>XP</th><th>Challenges</th></tr></thead>
+                    <tbody>${users.map(u => `
+                        <tr>
+                            <td class="rank-${u.rank}">${u.rank <= 3 ? ['🥇','🥈','🥉'][u.rank-1] : u.rank}</td>
+                            <td>${u.name}</td>
+                            <td>Lv.${u.level}</td>
+                            <td>${u.xp}</td>
+                            <td>${u.challenges || 0}</td>
+                        </tr>
+                    `).join('')}</tbody>
+                `;
+            } catch(e) {}
+        }
+
+        async function loadAchievements() {
+            try {
+                const res = await fetch('/api/achievements');
+                const data = await res.json();
+                document.getElementById('achievements-grid').innerHTML = data.all.map(a => `
+                    <div class="achievement-card ${data.earned.includes(a.id) ? 'earned' : ''}">
+                        <div class="achievement-emoji">${a.emoji}</div>
+                        <div class="achievement-name">${a.name}</div>
+                        <div class="achievement-desc">${a.desc}</div>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
+            document.querySelectorAll('.sidebar-btn').forEach((b, i) => b.classList.toggle('active', i === ['editor','challenges','leaderboard','achievements','tools'].indexOf(view)));
+            
+            ['editor','challenges','leaderboard','achievements','tools'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.style.display = v === view ? (v === 'editor' ? 'grid' : 'block') : 'none';
+            });
+            
+            document.getElementById('daily-panel').style.display = view === 'editor' ? 'block' : 'none';
+            document.getElementById('feedback-card').style.display = view === 'editor' && userProfile.personalizedFeedback?.length > 0 ? 'block' : 'none';
+            
+            if (view === 'challenges') loadChallenges();
+            if (view === 'leaderboard') loadLeaderboard();
+            if (view === 'achievements') loadAchievements();
+        }
+
+        function setCharacter(char) {
+            currentCharacter = char;
+            document.querySelectorAll('.char-btn').forEach(b => b.classList.toggle('active', b.dataset.char === char));
+            fetch('/api/user-profile/character', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({character: char})
+            });
+        }
+
+        function openChat() { document.getElementById('chat-modal').classList.add('active'); }
+        function closeModal(id) { document.getElementById(id)?.classList.remove('active'); }
+
+        function formatMessage(text) {
+            return text
+                .replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function streamResponse(url, body, outputEl) {
+            outputEl.innerHTML = '<div class="loading"><span></span><span></span><span></span></div>';
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    for (const line of decoder.decode(value).split('\n')) {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const data = JSON.parse(line.slice(6));
+                                if (data.content) { fullText += data.content; outputEl.innerHTML = formatMessage(fullText); }
+                                if (data.xp !== undefined) { userProfile.xp = data.xp; userProfile.level = data.level; updateXPDisplay(); }
+                                if (data.metrics) { renderQualityCard(data); }
+                            } catch(e) {}
+                        }
+                    }
+                }
+                hljs.highlightAll();
+                loadDailyTasks();
+                return fullText;
+            } catch(e) { outputEl.innerHTML = '<span style="color:var(--error)">Bir hata oluştu.</span>'; return ''; }
+        }
+
+        function renderQualityCard(data) {
+            const { quality, grade, metrics } = data;
+            const qualityClass = quality >= 80 ? 'high' : quality >= 60 ? 'medium' : 'low';
+            
+            const cardHtml = `
+                <div class="quality-card">
+                    <div class="quality-header">
+                        <span class="quality-score ${qualityClass}">${quality}/100</span>
+                        <span class="grade-badge grade-${grade}">${grade}</span>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-item"><div class="metric-icon">🧠</div><div class="metric-value">${metrics.complexity.score}</div><div class="metric-label">Complexity</div></div>
+                        <div class="metric-item"><div class="metric-icon">🔒</div><div class="metric-value">${metrics.security.score}</div><div class="metric-label">Security</div></div>
+                        <div class="metric-item"><div class="metric-icon">♻️</div><div class="metric-value">${metrics.cleanCode.score}</div><div class="metric-label">Clean Code</div></div>
+                        <div class="metric-item"><div class="metric-icon">⚡</div><div class="metric-value">${metrics.performance.score}</div><div class="metric-label">Performance</div></div>
+                        <div class="metric-item"><div class="metric-icon">🧪</div><div class="metric-value">${metrics.testability.score}</div><div class="metric-label">Testability</div></div>
+                    </div>
+                </div>
+            `;
+            
+            const output = document.getElementById('output');
+            if (!output.innerHTML.includes('quality-card')) {
+                output.innerHTML = cardHtml + output.innerHTML;
+            }
+        }
+
+        async function analyzeCode() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Kod girin!');
+            saveCurrentFile();
+            await streamResponse('/api/analyze', {code, language: document.getElementById('language-select').value}, document.getElementById('output'));
+        }
+
+        async function runCode() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Kod girin!');
+            await streamResponse('/api/run', {code, language: document.getElementById('language-select').value}, document.getElementById('output'));
+        }
+
+        async function generateTests() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Kod girin!');
+            await streamResponse('/api/generate-tests', {code, language: document.getElementById('language-select').value}, document.getElementById('output'));
+        }
+
+        async function explainWhy() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Kod girin!');
+            const q = prompt('Ne hakkında açıklama istersiniz?', 'Neden bu şekilde yazıldı?');
+            if (q) await streamResponse('/api/explain-why', {code, language: document.getElementById('language-select').value, question: q}, document.getElementById('output'));
+        }
+
+        async function refactorCode() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Kod girin!');
+            await streamResponse('/api/refactor', {code, language: document.getElementById('language-select').value}, document.getElementById('output'));
+        }
+
+        async function generateProject() {
+            const desc = prompt('Ne tür proje oluşturmak istiyorsunuz?');
+            if (desc) await streamResponse('/api/generate-project', {description: desc}, document.getElementById('output'));
+        }
+
+        async function compareCode() {
+            const code1 = document.getElementById('code-input').value.trim();
+            const code2 = prompt('Karşılaştırılacak ikinci kodu girin:');
+            if (code1 && code2) await streamResponse('/api/compare-code', {code1, code2}, document.getElementById('output'));
+        }
+
+        async function formatCode() {
+            const code = document.getElementById('code-input').value;
+            try {
+                const res = await fetch('/api/format-code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code, language: document.getElementById('language-select').value})
+                });
+                const data = await res.json();
+                document.getElementById('code-input').value = data.formatted;
+                updateLineNumbers();
+            } catch(e) {}
+        }
+
+        async function shareCode() {
+            const code = document.getElementById('code-input').value.trim();
+            if (!code) return alert('Paylaşılacak kod yok!');
+            const title = prompt('Kod için başlık:', 'Kod Örneği');
+            if (!title) return;
+            try {
+                const res = await fetch('/api/share-code', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title, code, language: document.getElementById('language-select').value})
+                });
+                const data = await res.json();
+                alert('Kod paylaşıldı! ID: ' + data.shareId);
+            } catch(e) {}
+        }
+
+        function downloadCode() {
+            const code = document.getElementById('code-input').value;
+            if (!code.trim()) return alert('İndirilecek kod yok!');
+            const lang = document.getElementById('language-select').value;
+            const exts = {JavaScript:'js',TypeScript:'ts',Python:'py',Java:'java','C++':'cpp',Go:'go',Rust:'rs'};
+            const blob = new Blob([code], {type:'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = userProfile.currentFile || ('code.' + (exts[lang] || 'txt'));
+            a.click();
+        }
+
+        async function startChallenge(id) {
+            try {
+                const res = await fetch('/api/challenges');
+                const challenges = await res.json();
+                currentChallenge = challenges.find(c => c.id === id);
+                
+                if (!currentChallenge) return;
+                
+                challengeStartTime = Date.now();
+                
+                document.getElementById('challenge-title').textContent = `⚔️ ${currentChallenge.title}`;
+                document.getElementById('challenge-content').innerHTML = `
+                    <div class="challenge-timer">
+                        <div>
+                            <strong>${currentChallenge.difficulty}</strong> | 
+                            <span style="color:var(--gold)">🏆 +${currentChallenge.xp} XP</span>
+                        </div>
+                        <div class="timer-display" id="timer">00:00</div>
+                    </div>
+                    <p style="margin-bottom:15px">${currentChallenge.description}</p>
+                    <h4 style="color:var(--accent);margin:10px 0">Test Cases:</h4>
+                    ${currentChallenge.testCases.filter(t => !t.hidden).map((t, i) => `
+                        <div class="test-case" style="background:rgba(255,255,255,0.03);border:1px solid var(--border)">
+                            <span>#${i+1}</span>
+                            <span>Input: <code>${JSON.stringify(t.input)}</code></span>
+                            <span>Expected: <code>${JSON.stringify(t.expected)}</code></span>
+                        </div>
+                    `).join('')}
+                    <p style="color:#888;font-size:11px;margin-top:10px">+ ${currentChallenge.testCases.filter(t => t.hidden).length} hidden test</p>
+                    <textarea id="challenge-code" style="width:100%;height:200px;background:#0d0d0d;border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--primary);font-family:monospace;font-size:12px;margin:15px 0;resize:none">${currentChallenge.template}</textarea>
+                    <div style="display:flex;gap:10px">
+                        <button class="btn btn-gold" onclick="submitChallenge()">🚀 Gönder</button>
+                        <button class="btn btn-outline" onclick="closeModal('challenge-modal')">İptal</button>
+                    </div>
+                    <div id="challenge-results" style="margin-top:15px"></div>
+                `;
+                
+                document.getElementById('challenge-modal').classList.add('active');
+                
+                if (challengeTimer) clearInterval(challengeTimer);
+                challengeTimer = setInterval(() => {
+                    const elapsed = Math.floor((Date.now() - challengeStartTime) / 1000);
+                    const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                    const secs = (elapsed % 60).toString().padStart(2, '0');
+                    document.getElementById('timer').textContent = `${mins}:${secs}`;
+                }, 1000);
+                
+            } catch(e) { console.error(e); }
+        }
+
+        async function submitChallenge() {
+            if (!currentChallenge) return;
+            
+            const code = document.getElementById('challenge-code').value;
+            const resultsDiv = document.getElementById('challenge-results');
+            
+            clearInterval(challengeTimer);
+            
+            await streamResponse('/api/challenge/submit', {
+                challengeId: currentChallenge.id,
+                code,
+                startTime: challengeStartTime
+            }, resultsDiv);
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const msgsDiv = document.getElementById('chat-messages');
+            msgsDiv.innerHTML += `<div class="message user">${msg}</div>`;
+            input.value = '';
+            const assistantMsg = document.createElement('div');
+            assistantMsg.className = 'message assistant';
+            assistantMsg.innerHTML = '<div class="loading"><span></span><span></span><span></span></div>';
+            msgsDiv.appendChild(assistantMsg);
+            msgsDiv.scrollTop = msgsDiv.scrollHeight;
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: msg, context: document.getElementById('code-input').value || null})
+                });
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    for (const line of decoder.decode(value).split('\n')) {
+                        if (line.startsWith('data: ')) {
+                            try {
+                                const data = JSON.parse(line.slice(6));
+                                if (data.content) { fullText += data.content; assistantMsg.innerHTML = formatMessage(fullText); }
+                            } catch(e) {}
+                        }
+                    }
+                    msgsDiv.scrollTop = msgsDiv.scrollHeight;
+                }
+                hljs.highlightAll();
+            } catch(e) { assistantMsg.innerHTML = '<span style="color:var(--error)">Hata oluştu.</span>'; }
+        }
+
+        function quickChat(type) {
+            const prompts = {'kod yaz':'Bana şu konuda kod yaz: ','hata bul':'Editördeki kodda hata var mı?','optimize':'Editördeki kodu optimize et'};
+            document.getElementById('chat-input').value = prompts[type] || '';
+            document.getElementById('chat-input').focus();
+        }
+
+        function openTool(tool) {
+            const content = document.getElementById('tool-content');
+            const title = document.getElementById('tool-title');
+            
+            if (tool === 'regex') {
+                title.textContent = '🔤 Regex Tester';
+                content.innerHTML = `
+                    <div style="display:grid;gap:12px">
+                        <input type="text" id="regex-pattern" placeholder="Regex pattern" style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px">
+                        <input type="text" id="regex-flags" placeholder="Flags (g, i, m)" value="g" style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px">
+                        <textarea id="regex-test" rows="4" placeholder="Test string" style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px;resize:none"></textarea>
+                        <button class="btn btn-purple" onclick="testRegex()">Test Et</button>
+                        <div id="regex-result" style="background:#0d0d0d;padding:12px;border-radius:6px;min-height:80px;font-size:12px"></div>
+                    </div>
+                `;
+            } else if (tool === 'json') {
+                title.textContent = '📋 JSON Formatter';
+                content.innerHTML = `
+                    <div style="display:grid;gap:12px">
+                        <textarea id="json-input" rows="8" placeholder='{"key": "value"}' style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px;resize:none;font-family:monospace"></textarea>
+                        <button class="btn btn-purple" onclick="formatJSON()">Format</button>
+                        <pre id="json-result" style="background:#0d0d0d;padding:12px;border-radius:6px;overflow:auto;max-height:250px;font-size:11px"></pre>
+                    </div>
+                `;
+            } else if (tool === 'interview') {
+                title.textContent = '💼 Mülakat Hazırlık';
+                content.innerHTML = `
+                    <div style="display:grid;gap:12px">
+                        <input type="text" id="interview-topic" placeholder="Konu (ör: Algoritma, React)" style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px">
+                        <select id="interview-diff" style="padding:8px;background:#1a1a1a;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:12px">
+                            <option value="Kolay">Kolay</option>
+                            <option value="Orta" selected>Orta</option>
+                            <option value="Zor">Zor</option>
+                        </select>
+                        <button class="btn btn-purple" onclick="getInterviewQ()">Soru Getir</button>
+                        <div id="interview-result" class="output-panel" style="min-height:150px;font-size:12px"></div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('tool-modal').classList.add('active');
+        }
+
+        async function testRegex() {
+            const pattern = document.getElementById('regex-pattern').value;
+            const flags = document.getElementById('regex-flags').value;
+            const testStr = document.getElementById('regex-test').value;
+            const res = await fetch('/api/regex-test', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({pattern, flags, testString: testStr})
+            });
+            const data = await res.json();
+            document.getElementById('regex-result').innerHTML = data.valid 
+                ? `<p style="color:var(--success)">✅ ${data.count} eşleşme</p><pre style="font-size:11px">${JSON.stringify(data.matches, null, 2)}</pre>`
+                : `<p style="color:var(--error)">❌ ${data.error}</p>`;
+        }
+
+        async function formatJSON() {
+            const json = document.getElementById('json-input').value;
+            const res = await fetch('/api/json-format', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({json})
+            });
+            const data = await res.json();
+            document.getElementById('json-result').innerHTML = data.valid 
+                ? `<code style="color:var(--primary)">${data.formatted}</code>`
+                : `<span style="color:var(--error)">❌ ${data.error}</span>`;
+        }
+
+        async function getInterviewQ() {
+            const topic = document.getElementById('interview-topic').value || 'Algoritma';
+            const difficulty = document.getElementById('interview-diff').value;
+            await streamResponse('/api/interview-prep', {topic, difficulty}, document.getElementById('interview-result'));
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '<div class="welcome-text"><p>Sonuçlar burada görünecek...</p></div>';
+        }
+
+        const TEMPLATES = {
+            JavaScript: `function merhaba(isim) {
+  return \`Merhaba, \${isim}!\`;
+}
+
+const toplam = (arr) => arr.reduce((a, b) => a + b, 0);
+
+console.log(merhaba("Dünya"));`,
+            TypeScript: `function merhaba(isim: string): string {
+  return \`Merhaba, \${isim}!\`;
+}
+
+console.log(merhaba("Dünya"));`,
+            Python: `def merhaba(isim: str) -> str:
+    return f"Merhaba, {isim}!"
+
+print(merhaba("Dünya"))`,
+            Go: `package main
+
+import "fmt"
+
+func merhaba(isim string) string {
+    return fmt.Sprintf("Merhaba, %s!", isim)
+}
+
+func main() {
+    fmt.Println(merhaba("Dünya"))
+}`,
+            Rust: `fn merhaba(isim: &str) -> String {
+    format!("Merhaba, {}!", isim)
+}
+
+fn main() {
+    println!("{}", merhaba("Dünya"));
+}`
+        };
+
+        function loadTemplate(lang) {
+            if (TEMPLATES[lang]) {
+                document.getElementById('code-input').value = TEMPLATES[lang];
+                document.getElementById('language-select').value = lang;
+                updateLineNumbers();
+            }
+        }
+
+        document.getElementById('code-input').addEventListener('input', function() {
+            updateLineNumbers();
+            
+            clearTimeout(aiSuggestionTimeout);
+            aiSuggestionTimeout = setTimeout(async () => {
+                const code = this.value;
+                const lines = code.split('\n');
+                const cursorPos = this.selectionStart;
+                let currentLine = 0;
+                let pos = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    pos += lines[i].length + 1;
+                    if (pos > cursorPos) { currentLine = i; break; }
+                }
+                
+                if (code.length > 20 && code.length < 2000) {
+                    try {
+                        const res = await fetch('/api/ai-suggest', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                code,
+                                cursorLine: currentLine,
+                                language: document.getElementById('language-select').value
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.suggestions && data.suggestions.length > 0) {
+                            currentSuggestion = data.suggestions[0];
+                            document.getElementById('suggestion-text').textContent = currentSuggestion.substring(0, 50) + (currentSuggestion.length > 50 ? '...' : '');
+                            document.getElementById('ai-suggestion').classList.add('show');
+                        }
+                    } catch(e) {}
+                }
+            }, 1500);
+        });
+
+        document.getElementById('code-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Tab' && currentSuggestion) {
+                e.preventDefault();
+                const cursorPos = this.selectionStart;
+                const before = this.value.substring(0, cursorPos);
+                const after = this.value.substring(cursorPos);
+                this.value = before + '\n' + currentSuggestion + after;
+                this.selectionStart = this.selectionEnd = cursorPos + currentSuggestion.length + 1;
+                currentSuggestion = '';
+                document.getElementById('ai-suggestion').classList.remove('show');
+                updateLineNumbers();
+            }
+        });
+
+        document.getElementById('chat-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+        
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        initMatrix();
+        loadProfile();
+        loadDailyTasks();
+        updateLineNumbers();
+    </script>
+</body>
+</html>
